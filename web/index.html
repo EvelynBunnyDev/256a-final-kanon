@@ -219,19 +219,20 @@ chuck main.ck</code></pre></li>
   <h2><span class="n">08</span> milestones</h2>
   <div class="body">
     <h3>milestone 0 /// three ideas, sketched</h3>
+    <p>quick line sketches, drawn in chugl (<a href="https://github.com/EvelynBunnyDev/256a-final-kanon/blob/main/code/sketches/sketches.ck">sketches.ck</a>).</p>
     <div class="sketches">
       <figure class="sketch">
-        <img src="assets/sketches/a.jpg" alt="sketch a: meadow to bouquet" loading="lazy" onerror="this.hidden=true">
+        <img src="assets/sketches/a.jpg" alt="line sketch: a meadow of flowers at different heights, an arrow to an alcove with a vase of three, a red thread between two petals, a river below" loading="lazy" onerror="this.hidden=true">
         <figcaption><h3>a /// meadow → bouquet <span class="chosen">← the one i built</span></h3>
         <p>a meadow of single-tone flowers; petals are partials. you gather, arrange in a vase, and the flowers audibly negotiate — threads where partials coincide, flicker where they beat — until you find stillness and let them go down a river.</p></figcaption>
       </figure>
       <figure class="sketch">
-        <img src="assets/sketches/b.jpg" alt="sketch b: the single vase" loading="lazy" onerror="this.hidden=true">
+        <img src="assets/sketches/b.jpg" alt="line sketch: one alcove, a vase with three stems labelled heaven, human and earth, a red arrow for bending a stem" loading="lazy" onerror="this.hidden=true">
         <figcaption><h3>b /// the single vase</h3>
         <p>no meadow. one alcove, three stems only — heaven, human, earth. you tune by bending stems, very slowly. almost a meditation timer: the piece ends when it’s been still for a minute.</p></figcaption>
       </figure>
       <figure class="sketch">
-        <img src="assets/sketches/c.jpg" alt="sketch c: the pressed-flower journal" loading="lazy" onerror="this.hidden=true">
+        <img src="assets/sketches/c.jpg" alt="line sketch: an open journal, a pressed bouquet on the left page, three notes on a staff on the right, a red page-flip arrow" loading="lazy" onerror="this.hidden=true">
         <figcaption><h3>c /// pressed-flower journal</h3>
         <p>a hobonichi-like page. pressing a bouquet between pages fixes its chord as a memory; flipping pages replays a diary of chords. (danger: that’s a sequencer. it survived as the keepsake file.)</p></figcaption>
       </figure>
@@ -247,61 +248,33 @@ chuck main.ck</code></pre></li>
 <section id="system-design" class="sec">
   <h2><span class="n">09</span> system design</h2>
   <div class="body">
-    <p>two engines that never call each other. the audio side is sines, envelopes and busses in chuck time; the picture side runs once per frame. once a frame, the <code>Vase</code> compares every partial of every flower in it with every other (up to 7 flowers × 8 partials, about 1,300 pairs) and writes the result into the flowers — which petal is beating, at how many hertz, which petals coincide. the flower turns that into light and motion and tells its <code>FlowerVoice</code> only three things: level, pan and space. all the rest of the sound — the beating, the roughness — is just physics happening in the sum.</p>
-    <figure class="diagram">
-      <svg viewBox="0 0 960 640" role="img" aria-labelledby="dg-t dg-d">
-        <title id="dg-t">class diagram of 花音 kanon</title>
-        <desc id="dg-d">Commands come from Input and the Autopilot into Meadow, Vase and Levels. Meadow and Vase own Flowers from a pool of 24. Each Flower is a GGen with a FlowerVoice and a Species. FlowerVoice connects into the Mixer, which also owns wind, reverb, grains, a limiter and the recorder. Acoustics provides roughness and just ratios to the Vase. Paper, Particles and Fireflies draw the world and read Sky, the shared state. Levels runs the day cycle, the five hidden levels and keepsakes.</desc>
-        <defs>
-          <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="dg-head"/></marker>
-          <marker id="dia" viewBox="0 0 14 10" refX="1" refY="5" markerWidth="12" markerHeight="9" orient="auto"><path d="M1 5 L7 1 L13 5 L7 9 z" class="dg-head"/></marker>
-        </defs>
-        <text x="24" y="28" class="dg-lane">frame time, GG.nextFrame()</text>
-        <text x="936" y="28" class="dg-lane" text-anchor="end">audio time, chuck shreds + ugens</text>
-        <line x1="640" y1="14" x2="640" y2="626" class="dg-divider"/>
-
-        <g class="dg-box" transform="translate(24 46)"><rect width="180" height="78"/><text x="12" y="22" class="dg-name">Input</text><line x1="0" y1="32" x2="180" y2="32"/><text x="12" y="52">pick, drop, tune</text><text x="12" y="68">hold vase, keys</text></g>
-        <g class="dg-box" transform="translate(24 140)"><rect width="180" height="62"/><text x="12" y="22" class="dg-name">Autopilot</text><line x1="0" y1="32" x2="180" y2="32"/><text x="12" y="52">drives a virtual hand</text></g>
-
-        <g class="dg-box" transform="translate(250 46)"><rect width="180" height="96"/><text x="12" y="22" class="dg-name">Meadow</text><line x1="0" y1="32" x2="180" y2="32"/><text x="12" y="52">11 plots, season scales</text><text x="12" y="70">sow, scatter, regrow</text><text x="12" y="86">hover = proximity gain</text></g>
-        <g class="dg-box" transform="translate(250 166)"><rect width="180" height="114"/><text x="12" y="22" class="dg-name">Vase</text><line x1="0" y1="32" x2="180" y2="32"/><text x="12" y="52">≤ 7 flowers, arrival order</text><text x="12" y="70">pairs → beat, link, rough</text><text x="12" y="88">negotiate(): least beating</text><text x="12" y="104">threads, stillFor</text></g>
-        <g class="dg-box" transform="translate(250 306)"><rect width="180" height="114"/><text x="12" y="22" class="dg-name">Levels</text><line x1="0" y1="32" x2="180" y2="32"/><text x="12" y="52">dawn, day, dusk, night</text><text x="12" y="70">release(), cloud()</text><text x="12" y="88">5 hidden things, words</text><text x="12" y="104">keepsakes (txt + png)</text></g>
-
-        <g class="dg-box" transform="translate(456 166)"><rect width="164" height="150"/><text x="12" y="22" class="dg-name">Flower : GGen</text><line x1="0" y1="32" x2="164" y2="32"/><text x="12" y="52">midi (continuous)</text><text x="12" y="70">petal k = partial k</text><text x="12" y="88">beatHz[k], link[k]</text><text x="12" y="106">state: bud…vase…gone</text><text x="12" y="124">draw(dt)</text><text x="12" y="140">pool of 24</text></g>
-        <g class="dg-box" transform="translate(456 46)"><rect width="164" height="96"/><text x="12" y="22" class="dg-name">Acoustics</text><line x1="0" y1="32" x2="164" y2="32"/><text x="12" y="52">Species ×5</text><text x="12" y="70">rough() — sethares</text><text x="12" y="86">nearestJust()</text></g>
-
-        <g class="dg-box" transform="translate(24 456)"><rect width="180" height="78"/><text x="12" y="22" class="dg-name">Sky</text><line x1="0" y1="32" x2="180" y2="32"/><text x="12" y="52">t, night, wind, still</text><text x="12" y="68">empty, season, pointer</text></g>
-        <g class="dg-box" transform="translate(250 456)"><rect width="370" height="78"/><text x="12" y="22" class="dg-name">Paper, Particles, Fireflies</text><line x1="0" y1="32" x2="370" y2="32"/><text x="12" y="52">washi, alcove, vase, river, grass, 160 loose petals</text><text x="12" y="68">fireflies = released partials (they blink a grain)</text></g>
-
-        <g class="dg-box dg-audio" transform="translate(664 166)"><rect width="272" height="114"/><text x="12" y="22" class="dg-name">FlowerVoice</text><line x1="0" y1="32" x2="272" y2="32"/><text x="12" y="52">SinOsc ×n → Envelope → Pan2</text><text x="12" y="70">+ reverb send (lean = ma)</text><text x="12" y="88">StifKarp pluck on pick</text><text x="12" y="104">thin(): wilting drops partials</text></g>
-        <g class="dg-box dg-audio" transform="translate(664 330)"><rect width="272" height="132"/><text x="12" y="22" class="dg-name">Mixer</text><line x1="0" y1="32" x2="272" y2="32"/><text x="12" y="52">dry L/R, NRev L/R</text><text x="12" y="70">wind: Noise → BPF (= roughness)</text><text x="12" y="88">grain(): one short sine</text><text x="12" y="106">Dyno limiter → dac</text><text x="12" y="122">WvOut2 recorder</text></g>
-
-        <path d="M204 85 H250" class="dg-arrow" marker-end="url(#arr)"/>
-        <path d="M204 100 C228 100 228 200 250 200" class="dg-arrow" marker-end="url(#arr)"/>
-        <path d="M204 112 C232 112 232 350 250 350" class="dg-arrow" marker-end="url(#arr)"/>
-        <path d="M204 171 H220" class="dg-arrow"/>
-        <text x="208" y="162" class="dg-label">same commands</text>
-        <path d="M430 110 C446 110 446 200 456 200" class="dg-arrow" marker-start="url(#dia)"/>
-        <path d="M430 230 H456" class="dg-arrow" marker-start="url(#dia)"/>
-        <text x="434" y="246" class="dg-label">owns</text>
-        <path d="M430 200 C442 170 446 150 470 142" class="dg-arrow" marker-end="url(#arr)"/>
-        <text x="440" y="160" class="dg-label">asks</text>
-        <path d="M620 223 H664" class="dg-arrow" marker-end="url(#arr)"/>
-        <text x="642" y="234" class="dg-label" text-anchor="middle"><tspan x="642">level</tspan><tspan x="642" dy="12">pan</tspan><tspan x="642" dy="12">wet</tspan></text>
-        <path d="M800 280 V330" class="dg-arrow" marker-end="url(#arr)"/>
-        <path d="M430 400 C560 400 560 400 664 400" class="dg-arrow" marker-end="url(#arr)"/>
-        <text x="450" y="392" class="dg-label">wind(tension), grain clouds</text>
-        <path d="M250 495 H204" class="dg-arrow" marker-end="url(#arr)"/>
-        <path d="M538 316 C538 380 120 380 114 456" class="dg-arrow" marker-end="url(#arr)"/>
-        <text x="300" y="440" class="dg-label">everything visual reads Sky; only Levels + Input write it</text>
-      </svg>
-      <figcaption>left of the dotted line runs once per frame; right of it is sound. a flower is a picture that owns a voice — it tells the voice three numbers, and the beating you hear comes for free from adding sines.</figcaption>
-    </figure>
+    <p>the program has two halves that never call each other. the picture runs once a frame. the sound runs in chuck time. they share numbers, not commands: a flower tells its voice how loud, where and how wet, and that's all.</p>
+    <p>pick something that happens in the garden. the path it takes through the code lights up.</p>
+    <div class="sys" id="sys">
+      <div class="sys-events" role="tablist" aria-label="something that happens">
+        <button role="tab" data-ev="pick" aria-selected="true">you pick a flower</button>
+        <button role="tab" data-ev="vase">you put it in the vase</button>
+        <button role="tab" data-ev="beat">two petals beat</button>
+        <button role="tab" data-ev="still">the bouquet goes still</button>
+        <button role="tab" data-ev="letgo">you let it go</button>
+      </div>
+      <div class="sys-map" aria-label="the parts">
+        <div class="sys-lane"><span class="sys-lane-name">picture, once a frame</span>
+          <button data-node="Input">Input</button><button data-node="Meadow">Meadow</button><button data-node="Vase">Vase</button><button data-node="Acoustics">Acoustics</button><button data-node="Flower">Flower</button><button data-node="Levels">Levels</button><button data-node="Sky">Sky</button><button data-node="Paper">Paper</button>
+        </div>
+        <div class="sys-lane sys-sound"><span class="sys-lane-name">sound, in chuck time</span>
+          <button data-node="FlowerVoice">FlowerVoice</button><button data-node="Mixer">Mixer</button>
+        </div>
+      </div>
+      <ol class="sys-path" aria-live="polite"></ol>
+      <div class="sys-card" hidden></div>
+      <noscript><p>(this part needs javascript. the files table in 06 lists every part.)</p></noscript>
+    </div>
     <h3>three decisions</h3>
     <ul>
-      <li><strong>beating isn’t drawn from a formula; it’s drawn from the same frequencies the oscillators are playing.</strong> petal k flickers at |f₁ − f₂| of its strongest near-partner, computed from <code>FlowerVoice.partialHz()</code>, so what you see can’t drift from what you hear.</li>
-      <li><strong>the newest flower listens; the older ones don’t move.</strong> if everyone negotiated with everyone, two flowers could chase each other forever. arrival order makes it settle, and dragging a flower makes it the newest again.</li>
-      <li><strong>negotiation minimizes beating, not cents.</strong> the nearest just ratio in cents is often not the one the ear wants (see the 12/1 entry in the log).</li>
+      <li><strong>the flicker comes from the oscillators.</strong> a petal flickers at the gap between its own partial and its nearest neighbour's, read from <code>FlowerVoice.partialHz()</code>. so the light can't drift away from the sound.</li>
+      <li><strong>only the newest flower listens.</strong> if every flower retuned to every other, two of them could chase each other forever. arrival order makes the bouquet settle. drag a flower and it becomes the newest again.</li>
+      <li><strong>tuning picks the least beating, not the nearest ratio.</strong> the closest just ratio in cents is often the wrong one (see the 12/01 entry in the log).</li>
     </ul>
   </div>
 </section>

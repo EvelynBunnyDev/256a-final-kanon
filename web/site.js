@@ -402,3 +402,109 @@
     raf(fly);
   }
 })();
+
+// ---------------------------------------------------------------------------
+// system design (09): pick something that happens, see its path through the code
+// ---------------------------------------------------------------------------
+(() => {
+  "use strict";
+  const root = document.getElementById("sys");
+  if (!root) return;
+  const GH = "https://github.com/EvelynBunnyDev/256a-final-kanon/blob/main/code/";
+  const SOUND = new Set(["FlowerVoice", "Mixer"]);
+
+  // each part: its file, what it does, what it reads and what it changes
+  const NODES = {
+    Input: ["main.ck", "turns your hand into commands: pick, drop, tune, hold the vase. the autopilot in the video drives the same commands with a virtual hand.", "the mouse, the keys", "Meadow, Vase, Levels"],
+    Meadow: ["garden.ck", "eleven plots that grow, scatter and regrow. the flowers nearest your hand hum louder.", "Sky (season)", "Flower"],
+    Vase: ["garden.ck", "compares every partial of every flower in it with every other, once a frame. about 1,300 pairs with seven flowers.", "Flower.partialHz()", "Flower (beatHz, link), tension"],
+    Acoustics: ["acoustics.ck", "the five species and the math: sethares roughness and the table of just ratios.", "two frequencies", "nothing (it only answers)"],
+    Flower: ["flower.ck", "the picture of one tone. petal k is partial k. it owns a FlowerVoice and tells it three numbers.", "Sky, its own beatHz", "FlowerVoice (level, pan, wet)"],
+    Levels: ["levels.ck", "the day: dawn to night, the seasons, letting go, the five hidden things, keepsakes.", "Vase (stillFor, tension)", "Sky, Mixer (wind)"],
+    Sky: ["flower.ck", "shared state. time, night, wind, stillness, season. everything visual reads it.", "nothing", "nothing (it's read)"],
+    Paper: ["garden.ck", "the room: washi, alcove, river, grass, loose petals and fireflies.", "Sky", "the screen"],
+    FlowerVoice: ["sound.ck", "up to eight sines through one envelope and a pan, plus a plucked string for picking.", "level, pan, wet", "Mixer"],
+    Mixer: ["sound.ck", "dry and reverb busses, the wind noise, grain clouds, a limiter and the recorder.", "every voice, wind amount", "your speakers"],
+  };
+
+  // each event: the parts it passes through, in order, with what happens there
+  const EVENTS = {
+    pick: [
+      ["Input", "your click lands inside a flower's head: <code>pick(id)</code>"],
+      ["Meadow", "the plot is emptied: <code>vacate(f)</code>"],
+      ["Flower", "its state becomes HELD and it follows your hand"],
+      ["FlowerVoice", "<code>pluck(0.85)</code> rings the string once"],
+      ["Mixer", "the pluck goes out dry and into the reverb"],
+    ],
+    vase: [
+      ["Input", "you let go over the alcove: <code>vase.add(f, x)</code>"],
+      ["Vase", "it waits 1.2 s, then <code>negotiate()</code> starts"],
+      ["Acoustics", "every just ratio to every earlier flower within 35 cents is a candidate"],
+      ["Vase", "it keeps the one that beats least with everyone"],
+      ["Flower", "the head glides to its new height (height is pitch)"],
+      ["FlowerVoice", "the sines glide with it"],
+    ],
+    beat: [
+      ["Vase", "two partials are 0.15 to 20 Hz apart"],
+      ["Acoustics", "<code>rough()</code> scores how rough that pair sounds"],
+      ["Flower", "both petals flicker at exactly that gap, in hertz"],
+      ["Levels", "the bouquet's total roughness becomes the wind"],
+      ["Mixer", "<code>wind()</code> opens a band of noise"],
+      ["Paper", "the grass reads the same wind from Sky and sways"],
+      ["FlowerVoice", "nothing is sent here. the beating you hear is the two sines adding up"],
+    ],
+    still: [
+      ["Vase", "three or more flowers, no pair beating, nothing moving: <code>stillFor</code> counts up"],
+      ["Levels", "after 1.5 s: stillness is found and a line of words appears"],
+      ["Sky", "<code>still</code> eases to 1"],
+      ["Paper", "the grass, ripples and petals all multiply their motion by (1 − still)"],
+      ["Mixer", "the wind is multiplied by the same number, so it stops too"],
+    ],
+    letgo: [
+      ["Input", "you hold the vase for 1.4 s"],
+      ["Levels", "<code>letGo()</code>: the bouquet goes down the river and dusk starts"],
+      ["Flower", "each one scatters and fades"],
+      ["Mixer", "<code>cloud()</code> plays its partials back as short grains"],
+      ["Paper", "the fireflies remember those partials and blink them that night"],
+    ],
+  };
+
+  const tabs = [...root.querySelectorAll("[data-ev]")];
+  const nodes = [...root.querySelectorAll("[data-node]")];
+  const path = root.querySelector(".sys-path");
+  const card = root.querySelector(".sys-card");
+  let timers = [];
+
+  const show = (ev) => {
+    timers.forEach(clearTimeout); timers = [];
+    tabs.forEach((t) => t.setAttribute("aria-selected", t.dataset.ev === ev));
+    nodes.forEach((n) => n.classList.remove("on", "now"));
+    path.innerHTML = "";
+    EVENTS[ev].forEach(([name, what], i) => {
+      timers.push(setTimeout(() => {
+        const li = document.createElement("li");
+        if (SOUND.has(name)) li.className = "snd";
+        li.innerHTML = `<b>${name}</b><span>${what}</span>`;
+        path.appendChild(li);
+        nodes.forEach((n) => n.classList.remove("now"));
+        const n = nodes.find((x) => x.dataset.node === name);
+        n.classList.add("on", "now");
+      }, i * 260));
+    });
+  };
+
+  const open = (name) => {
+    const [file, does, reads, writes] = NODES[name];
+    const same = card.dataset.name === name && !card.hidden;
+    nodes.forEach((n) => n.setAttribute("aria-pressed", !same && n.dataset.node === name));
+    if (same) { card.hidden = true; return; }
+    card.dataset.name = name;
+    card.innerHTML = `<h4>${name}<a href="${GH}${file}">${file}</a></h4><p>${does}</p>` +
+      `<p><span class="k">reads</span>${reads}</p><p><span class="k">changes</span>${writes}</p>`;
+    card.hidden = false;
+  };
+
+  tabs.forEach((t) => t.addEventListener("click", () => show(t.dataset.ev)));
+  nodes.forEach((n) => { n.setAttribute("aria-pressed", "false"); n.addEventListener("click", () => open(n.dataset.node)); });
+  show("pick");
+})();

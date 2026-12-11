@@ -11,7 +11,7 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 CODE="$ROOT/code"; WEB="$ROOT/web"; BUILD="$ROOT/build"
 mkdir -p "$WEB/assets/screenshots" "$WEB/assets/sketches" "$WEB/media" "$BUILD"
 
-SRC=(main.ck acoustics.ck sound.ck flower.ck garden.ck levels.ck util.ck README.md fonts/ShipporiMincho-Regular.ttf fonts/OFL.txt tools/film.swift)
+SRC=(main.ck acoustics.ck sound.ck flower.ck garden.ck levels.ck util.ck README.md fonts/ShipporiMincho-Regular.ttf fonts/OFL.txt tools/film.swift sketches/sketches.ck)
 
 # screenshots (png -> smaller jpg-quality png via sips resize to 1600 wide)
 for f in "$CODE"/shots/*.png; do
@@ -19,11 +19,11 @@ for f in "$CODE"/shots/*.png; do
 done
 
 # browsable code
-rm -rf "$WEB/code"; mkdir -p "$WEB/code/fonts" "$WEB/code/tools"
+rm -rf "$WEB/code"; mkdir -p "$WEB/code/fonts" "$WEB/code/tools" "$WEB/code/sketches"
 for f in "${SRC[@]}"; do cp "$CODE/$f" "$WEB/code/$f"; done
 
 # kanon-code.zip
-STAGE="$BUILD/kanon"; rm -rf "$STAGE"; mkdir -p "$STAGE/fonts" "$STAGE/tools" "$STAGE/keepsakes" "$STAGE/shots" "$STAGE/film"
+STAGE="$BUILD/kanon"; rm -rf "$STAGE"; mkdir -p "$STAGE/fonts" "$STAGE/tools" "$STAGE/sketches" "$STAGE/keepsakes" "$STAGE/shots" "$STAGE/film"
 for f in "${SRC[@]}"; do cp "$CODE/$f" "$STAGE/$f"; done
 touch "$STAGE/keepsakes/.keep" "$STAGE/shots/.keep" "$STAGE/film/.keep"
 (cd "$BUILD" && rm -f "$WEB/kanon-code.zip" && zip -qr "$WEB/kanon-code.zip" kanon -x '*.DS_Store')

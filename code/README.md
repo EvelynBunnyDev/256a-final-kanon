@@ -57,6 +57,7 @@ Five things are hidden. The small flower in the top-right corner keeps count, an
 | `fonts/` | Shippori Mincho (SIL OFL, see `fonts/OFL.txt`) |
 | `keepsakes/` | pressed bouquets: `bouquet-N.txt` (+ a png) |
 | `tools/film.swift` | frames + wav → mp4 (macOS, AVFoundation) |
+| `sketches/sketches.ck` | milestone 0: the three ideas as line sketches (`chuck sketches/sketches.ck:a`, `:b`, `:c`) |
 
 ## keepsake format
 

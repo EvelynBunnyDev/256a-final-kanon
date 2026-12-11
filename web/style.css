@@ -177,20 +177,34 @@ summary { cursor: pointer; font-style: italic; color: var(--ink-2); }
 .log li { display: grid; grid-template-columns: 82px 1fr; gap: 14px; padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 16px; }
 .log time { font: 13px/1.9 var(--mono); color: var(--dim); }
 
-.diagram { margin: 1em 0; }
-.diagram svg { width: 100%; height: auto; display: block; }
-.dg-box rect { fill: var(--paper); stroke: var(--ink); stroke-width: 1.2; }
-.dg-box line { stroke: var(--ink); stroke-width: 1; }
-.dg-box text { font: 10.5px var(--mono); fill: var(--ink-2); }
-.dg-box .dg-name { font: 600 15px var(--serif); fill: var(--ink); }
-.dg-audio rect { stroke: var(--seal); }
-.dg-lane { font: 12px var(--mono); fill: var(--dim); }
-.dg-arrow { stroke: var(--ink-2); stroke-width: 1.2; fill: none; }
-.dg-label { font: 10px var(--mono); fill: var(--dim); }
-.dg-head { fill: var(--ink-2); }
-.dg-hollow { fill: var(--paper); stroke: var(--ink-2); }
-.dg-divider { stroke: var(--line); stroke-dasharray: 3 5; }
-.diagram figcaption { font-size: 14px; color: var(--ink-2); }
+/* system design: pick an event, its path through the code lights up */
+.sys { margin: 1.4em 0 2em; }
+.sys button { font: 14px/1.2 var(--mono); color: var(--ink-2); background: none; border: 1px solid var(--line); border-radius: 2px; padding: 7px 10px; cursor: pointer; transition: color .25s, border-color .25s, background-color .25s; }
+.sys button:hover { color: var(--ink); border-color: var(--ink-2); }
+.sys-events { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 22px; }
+.sys-events [aria-selected="true"] { color: var(--paper); background: var(--ink); border-color: var(--ink); }
+.sys-map { display: grid; gap: 10px; }
+.sys-lane { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 12px 0; border-top: 1px dashed var(--line); }
+.sys-lane-name { flex: 0 0 100%; font: 12px var(--mono); color: var(--dim); margin-bottom: 2px; }
+.sys-map button { font-size: 13px; padding: 5px 9px; }
+.sys-sound button { border-color: #e2b8ad; }
+.sys-map button.on { color: var(--ink); border-color: var(--ink); }
+.sys-sound button.on { border-color: var(--seal); color: var(--seal); }
+.sys-map button.now { background: var(--paper-2); }
+.sys-map button[aria-pressed="true"] { outline: 1px solid var(--ink-2); outline-offset: 2px; }
+.sys-path { list-style: none; counter-reset: hop; padding: 0; margin: 20px 0 0; border-top: 1px dashed var(--line); }
+.sys-path li { counter-increment: hop; display: grid; grid-template-columns: 30px 128px 1fr; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 16px; animation: arrive .5s ease both; }
+.sys-path li::before { content: counter(hop); font: 12px/1.9 var(--mono); color: var(--dim); }
+.sys-path b { font: 600 13px/1.9 var(--mono); color: var(--ink); font-weight: 600; }
+.sys-path li.snd b { color: var(--seal); }
+.sys-path code { font-size: 13px; }
+.sys-card { margin-top: 18px; padding: 14px 18px; background: var(--paper-2); font-size: 16px; }
+.sys-card h4 { margin: 0 0 .3em; font: 600 15px var(--mono); }
+.sys-card h4 a { font-weight: 400; font-size: 13px; margin-left: .6em; }
+.sys-card p { margin: .2em 0; }
+.sys-card .k { font: 12px var(--mono); color: var(--dim); display: inline-block; width: 54px; }
+@media (max-width: 620px) { .sys-path li { grid-template-columns: 24px 1fr; } .sys-path li span { grid-column: 2; } }
+@media (prefers-reduced-motion: reduce) { .sys-path li { animation: none; } }
 
 /* hidden things the toy reveals (always in the dom; shown with a fade) */
 .revealed { animation: arrive 1.6s ease both; }
