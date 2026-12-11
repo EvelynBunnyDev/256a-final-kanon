@@ -181,12 +181,12 @@ summary { cursor: pointer; font-style: italic; color: var(--ink-2); }
 .diagram svg { width: 100%; height: auto; display: block; }
 .dg-box rect { fill: var(--paper); stroke: var(--ink); stroke-width: 1.2; }
 .dg-box line { stroke: var(--ink); stroke-width: 1; }
-.dg-box text { font: 12.5px var(--mono); fill: var(--ink-2); }
+.dg-box text { font: 10.5px var(--mono); fill: var(--ink-2); }
 .dg-box .dg-name { font: 600 15px var(--serif); fill: var(--ink); }
 .dg-audio rect { stroke: var(--seal); }
 .dg-lane { font: 12px var(--mono); fill: var(--dim); }
 .dg-arrow { stroke: var(--ink-2); stroke-width: 1.2; fill: none; }
-.dg-label { font: 11.5px var(--mono); fill: var(--dim); }
+.dg-label { font: 10px var(--mono); fill: var(--dim); }
 .dg-head { fill: var(--ink-2); }
 .dg-hollow { fill: var(--paper); stroke: var(--ink-2); }
 .dg-divider { stroke: var(--line); stroke-dasharray: 3 5; }

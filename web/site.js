@@ -125,7 +125,7 @@
     p.setAttribute("role", "button");
     p.setAttribute("aria-label", `petal ${k + 1}: partial ${k + 1}, ${Math.round((k + 1) * BIG.f0)} hertz`);
     const lab = el("text", { class: "petal-k", x: len + 8, y: 4, opacity: 0 }, g);
-    lab.textContent = `${k + 1} · ${Math.round((k + 1) * BIG.f0)} Hz`;
+    lab.textContent = `${k + 1} /// ${Math.round((k + 1) * BIG.f0)} Hz`;
     const state = { p, lab, k, lit: 0 };
     bigPetals.push(state);
     const sing = () => { state.lit = 1; blip((k + 1) * BIG.f0, 0.5 * amp + 0.08, 1.4); found("petal"); };
@@ -318,7 +318,7 @@
       f.stem.setAttribute("d", `M${rx} ${ry} Q ${rx} ${(ry + f.hy) / 2} ${f.hx + sway} ${f.hy}`);
       f.head.setAttribute("transform", `translate(${(f.hx + sway).toFixed(1)} ${f.hy.toFixed(1)}) scale(${f.inVase ? 1.25 : 1})`);
       f.label.setAttribute("x", f.hx); f.label.setAttribute("y", f.hy - 30);
-      f.label.textContent = f.inVase && f.ratio && Math.abs(cents(f.f0, f.target)) > 0.3 ? f.ratio : `${f.spec.name} · ${nameOf(f.m)}`;
+      f.label.textContent = f.inVase && f.ratio && Math.abs(cents(f.f0, f.target)) > 0.3 ? f.ratio : `${f.spec.name} /// ${nameOf(f.m)}`;
       f.label.setAttribute("opacity", f.inVase ? 0.75 : 0.55);
       const bs = beat.get(f);
       f.petals.forEach((p, k) => {
