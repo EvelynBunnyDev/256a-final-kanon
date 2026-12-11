@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>花音 kanon</title>
+<meta name="description" content="花音 kanon — a meadow of overtones. an instrument-game in chuck + chugl where every flower is a tone and every petal a partial. music 256a final project, ccrma.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+
+<a class="skip" href="#doc">skip to the plain version</a>
+
+<!-- ======================= play layer ======================= -->
+<section id="play" aria-label="one flower (a small toy; optional)">
+  <nav class="quick" aria-label="jump to">
+    <a href="#video">video</a>
+    <a href="#how-to-run">how to run</a>
+    <a href="#download">download</a>
+    <a href="#how-to-play">how to play</a>
+    <a href="#system-design">system design</a>
+  </nav>
+  <div class="sun" aria-hidden="true"></div>
+  <h1 class="scroll-title" aria-hidden="true">花音</h1>
+  <p class="scroll-sub" aria-hidden="true">kanon · a meadow of overtones</p>
+
+  <svg id="stage" viewBox="0 0 1000 620" preserveAspectRatio="xMidYMax meet" aria-label="a flower whose six petals are the six partials of G3, a small meadow, and a vase. touch a petal to hear its partial; click a meadow flower to put it in the vase."></svg>
+
+  <div class="toy-ui">
+    <p id="poem" aria-live="polite"></p>
+    <p id="whisper" aria-live="polite">touch a petal. each one is a partial of G3.</p>
+    <p><button id="sound" class="sound" type="button" aria-pressed="false">sound: off</button><a class="down" href="#doc">↓ the plain version (video, code, everything)</a></p>
+  </div>
+  <p class="found" id="found">hidden here: <b>0</b>/2</p>
+</section>
+
+<!-- ======================= document layer ======================= -->
+<main id="doc">
+
+<header class="doc-head">
+  <p class="eyebrow">music 256a · final project · ccrma · fall 2026 · evelyn song</p>
+  <h1>花音<span class="romaji">kanon</span></h1>
+  <p class="lede">a meadow of overtones. every flower is one tone, every petal is one of its partials. pick a few, put them in a vase, and listen to them agree.</p>
+</header>
+
+<section id="about" class="sec">
+  <h2><span class="n">01</span> name + description</h2>
+  <div class="body">
+    <p><strong>花音</strong> (<em>kanon</em>: 花 flower, 音 sound — and a quiet pun on canon) is an instrument you play by arranging flowers. it’s written in chuck + chugl.</p>
+    <p>you start at first light in a meadow. every flower in it is a single note made of sine partials, and you can see them: each petal is one partial, and its length is how loud that partial is. a five-petal bellflower is a soft tone; a thin seven-petal pink is a bright one. the flowers hum, and the ones nearest your hand are the loudest, so moving the mouse is listening.</p>
+    <p>pick a flower and carry it to the alcove. when two flowers share a vase, they start to listen to each other. if two petals land on exactly the same frequency, a thread of light joins them. if two petals are a few hertz apart, you hear them <em>beat</em>, and both petals flicker at exactly that rate — 0.7 Hz is a slow pulse, 9 Hz a shiver. the whole bouquet’s roughness is the wind: it moves the grass and you can hear it. after a moment, the newest flower settles into the just ratio that beats least with the others. you hear the beating slow down and stop.</p>
+    <p>get three or more flowers to agree and the wind stops. nothing in the room moves. then you can hold the vase and let the bouquet go down the river, where it dissolves into a cloud of its own partials. that night, those partials come back as fireflies.</p>
+    <p>it isn’t a sequencer: there’s no grid, no loop and no playhead. every sound is held, and the music is the relationship between the tones you chose.</p>
+  </div>
+</section>
+
+<section id="video" class="sec">
+  <h2><span class="n">02</span> video</h2>
+  <div class="body">
+    <div class="video">
+      <iframe src="https://www.youtube-nocookie.com/embed/yTWtUNa_ztY?rel=0" title="花音 kanon — a vertical slice, one day in the meadow" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen loading="lazy"></iframe>
+    </div>
+    <p class="cap" id="video-cap">a vertical slice, played start to finish in one take: first light → a chain of fifths turns the season → stillness → a thistle that never settles → one morning glory → letting go → the night garden → morning. the program is shown fullscreen. sound on; headphones help with the beating. <a href="https://youtu.be/yTWtUNa_ztY">watch on youtube</a> · <a href="media/kanon-web.mp4">the video file</a> (63 MB).</p>
+  </div>
+</section>
+
+<section id="screenshots" class="sec">
+  <h2><span class="n">03</span> screenshots</h2>
+  <div class="body shots">
+    <figure><img src="assets/screenshots/01-first-light.png" alt="pale dawn paper, the title 花音 hanging in an empty alcove, flowers just beginning to grow" loading="lazy"><figcaption>01 · first light. the title hangs where the bouquet will go.</figcaption></figure>
+    <figure><img src="assets/screenshots/03-beating.png" alt="two flowers in a dark vase; the meadow on the left, every head at the height of its pitch" loading="lazy"><figcaption>02 · G and D. an equal-tempered fifth beats at 0.7 Hz until it settles into 3:2.</figcaption></figure>
+    <figure><img src="assets/screenshots/05-stillness.png" alt="three flowers in the vase joined by thin threads, the grass still, a line of text at the top" loading="lazy"><figcaption>03 · stillness. G, D, A — every shared partial is a thread, and nothing beats.</figcaption></figure>
+    <figure><img src="assets/screenshots/06-thistle.png" alt="a spiky thistle added to the bouquet; the grass leans in the wind" loading="lazy"><figcaption>04 · a thistle. its partials are slightly out of tune with each other, so it never settles.</figcaption></figure>
+    <figure><img src="assets/screenshots/09-one-morning-glory.png" alt="the meadow faded to bare paper, a single morning glory in the vase" loading="lazy"><figcaption>05 · one morning glory. take away all but one, and the room empties.</figcaption></figure>
+    <figure><img src="assets/screenshots/11-night-garden.png" alt="deep blue night, glowing petals, fireflies and a pale moon" loading="lazy"><figcaption>06 · the night garden. every firefly is a partial you let go of today.</figcaption></figure>
+  </div>
+</section>
+
+<section id="how-to-run" class="sec">
+  <h2><span class="n">04</span> how to run</h2>
+  <div class="body">
+    <h3>the executable (macOS)</h3>
+    <ol class="steps">
+      <li>download <a href="kanon-macos.zip">kanon-macos.zip</a> and unzip it. you get <code>kanon.app</code>.</li>
+      <li>the first time, <strong>right-click → open</strong> (it isn’t notarized, so a double-click gets refused once).</li>
+      <li>sound up. press <kbd>f</kbd> for fullscreen, <kbd>h</kbd> for help.</li>
+    </ol>
+    <p class="note">platform: macOS 12 or newer, apple silicon or intel (chuck is a universal binary). the app bundles chuck 1.5.5.6 and chugl, so nothing needs installing. tested on macOS with chuck 1.5.5.6.</p>
+    <h3>from source (any platform chuck runs on)</h3>
+    <ol class="steps">
+      <li>install chuck <strong>1.5.5 or newer</strong> from <a href="https://chuck.stanford.edu/release/">chuck.stanford.edu/release</a>. chugl comes with it.</li>
+      <li>download <a href="kanon-code.zip">kanon-code.zip</a>, unzip, and in a terminal:
+<pre><code>cd kanon
+chuck main.ck</code></pre></li>
+      <li>or watch it play itself (the scripted day from the video, about 2½ minutes): <code>chuck main.ck:auto</code></li>
+    </ol>
+  </div>
+</section>
+
+<section id="how-to-play" class="sec">
+  <h2><span class="n">05</span> how to play</h2>
+  <div class="body">
+    <table class="keys">
+      <caption>hands</caption>
+      <tbody>
+        <tr><th scope="row">move</th><td>listen. the flowers nearest the ring under your hand are the loudest.</td></tr>
+        <tr><th scope="row">click a flower</th><td>pick it (a pluck). it follows your hand.</td></tr>
+        <tr><th scope="row">let go in the alcove</th><td>it joins the vase. it keeps its pitch; where you drop it sets how far it leans.</td></tr>
+        <tr><th scope="row">let go in the meadow</th><td>replant it.</td></tr>
+        <tr><th scope="row">let go in the river</th><td>let it go. it dissolves into petals and a cloud of its own partials.</td></tr>
+        <tr><th scope="row">drag a vase flower up / down</th><td>retune it. height is pitch, continuously. let go and it settles into the nearest just ratio that beats least.</td></tr>
+        <tr><th scope="row">drag it sideways</th><td>lean: stereo pan, plus more reverb the further it is from the center (<em>ma</em>, the space between).</td></tr>
+        <tr><th scope="row">hold the vase</th><td>let the whole bouquet go (1.4 s). a keepsake is pressed first, then dusk falls.</td></tr>
+        <tr><th scope="row">click at night</th><td>morning. the meadow has regrown.</td></tr>
+      </tbody>
+    </table>
+    <table class="keys">
+      <caption>keys</caption>
+      <tbody>
+        <tr><th scope="row"><kbd>h</kbd> · <kbd>f</kbd></th><td>help · fullscreen</td></tr>
+        <tr><th scope="row"><kbd>s</kbd> · <kbd>o</kbd></th><td>press a keepsake (<code>keepsakes/bouquet-N.txt</code> + a png) · open the last one back into the vase</td></tr>
+        <tr><th scope="row"><kbd>p</kbd> · <kbd>r</kbd></th><td>screenshot · record a wav (again to stop)</td></tr>
+        <tr><th scope="row"><kbd>l</kbd> · <kbd>tab</kbd></th><td>let go · next season (if you’re in a hurry)</td></tr>
+      </tbody>
+    </table>
+    <table class="map">
+      <caption>what everything means</caption>
+      <thead><tr><th scope="col">you see</th><th scope="col">you hear</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">a petal</th><td>one sine partial; its length is that partial’s amplitude</td></tr>
+        <tr><th scope="row">the number and shape of petals (species)</th><td>timbre: which partials, how fast they fall off</td></tr>
+        <tr><th scope="row">height of the head</th><td>pitch — everywhere, in the meadow and in the vase (3 octaves = the height of the room)</td></tr>
+        <tr><th scope="row">hue</th><td>pitch class on the circle of fifths, so related notes look related (C and G are neighbours; C and F♯ are opposite)</td></tr>
+        <tr><th scope="row">a thread of light between petals</th><td>two partials that coincide (under 0.15 Hz apart)</td></tr>
+        <tr><th scope="row">a flickering petal</th><td>beating with someone else’s partial; it flickers at exactly |f₁ − f₂| Hz (up to 20)</td></tr>
+        <tr><th scope="row">wind, swaying grass</th><td>the bouquet’s total roughness (filtered noise, louder with it)</td></tr>
+        <tr><th scope="row">lean in the vase</th><td>pan, and how much room (reverb) it has</td></tr>
+        <tr><th scope="row">a meadow flower losing petals as it ages</th><td>its top partials going quiet: the timbre thins as it wilts</td></tr>
+        <tr><th scope="row">at night, a petal’s glow</th><td>how loud it is right now. only sounding things glow.</td></tr>
+      </tbody>
+    </table>
+    <table class="map">
+      <caption>the five flowers</caption>
+      <tbody>
+        <tr><td class="k">桔梗</td><th scope="row">kikyō, bellflower</th><td>5 partials, 1/k. mellow, pointed petals.</td></tr>
+        <tr><td class="k">撫子</td><th scope="row">nadeshiko, pink</th><td>7 partials, 1/k<sup>0.75</sup>. bright and thin.</td></tr>
+        <tr><td class="k">山吹</td><th scope="row">yamabuki, kerria</th><td>odd partials only (1, 3, 5, 7, 9), like a clarinet. hollow.</td></tr>
+        <tr><td class="k">朝顔</td><th scope="row">asagao, morning glory</th><td>6 soft partials, 1/k<sup>1.4</sup>. almost a sine.</td></tr>
+        <tr><td class="k">薊</td><th scope="row">azami, thistle</th><td>8 partials, each detuned up to ±14 cents from harmonic. it can never be still — on purpose.</td></tr>
+      </tbody>
+    </table>
+    <details>
+      <summary>the five hidden things (spoilers; the small flower in the top-right corner counts them, and hovering it gives a hint)</summary>
+      <table>
+        <tbody>
+          <tr><td class="k">静</td><th scope="row">stillness</th><td>three or more flowers, nothing beating, nothing moving. the wind stops, the grass holds, a line of words.</td></tr>
+          <tr><td class="k">朝顔</td><th scope="row">one morning glory</th><td>have four or more in the vase, then take away all but one. the meadow empties around it, and it sings alone.</td></tr>
+          <tr><td class="k">四季</td><th scope="row">seasons</th><td>pick three flowers in a row, each a fifth above the last. the meadow scatters and regrows in the next season’s scale: spring G lydian → summer C pentatonic → autumn D dorian → winter, a drone of C, G and D tuned pure, with snow.</td></tr>
+          <tr><td class="k">夜</td><th scope="row">night garden</th><td>let a bouquet go and wait for dark. every partial you released today is a firefly, and each one sings its partial when it blinks.</td></tr>
+          <tr><td class="k">生</td><th scope="row">the meadow lives</th><td>flowers you don’t pick bloom, thin, scatter and come back as a different note. stay near one while it goes.</td></tr>
+        </tbody>
+      </table>
+    </details>
+  </div>
+</section>
+
+<section id="download" class="sec">
+  <h2><span class="n">06</span> download / code</h2>
+  <div class="body">
+    <div class="download-row"><a href="kanon-macos.zip">kanon-macos.zip</a><span>the executable — macOS (universal). chuck + chugl bundled.</span></div>
+    <div class="download-row"><a href="kanon-code.zip">kanon-code.zip</a><span>the project files: code, font, README. no intermediate files.</span></div>
+    <div class="download-row"><a href="https://youtu.be/yTWtUNa_ztY">the video</a><span>on youtube, at full quality (or <a href="media/kanon-web.mp4">kanon-web.mp4</a>, 1280×800).</span></div>
+    <p>or read it here: <a href="https://github.com/EvelynBunnyDev/256a-final-kanon/blob/main/code/main.ck">main.ck</a> (entry point) · <a href="https://github.com/EvelynBunnyDev/256a-final-kanon/tree/main/code">the whole code folder</a> on github. every file opens with a header saying what it is, who wrote it and how to run it.</p>
+    <table>
+      <tbody>
+        <tr><th scope="row"><code>main.ck</code></th><td>entry. wiring, Input, the Autopilot (the scripted day), screenshots, film, frame loop</td></tr>
+        <tr><th scope="row"><code>acoustics.ck</code></th><td>Species (the five flowers), roughness, just ratios</td></tr>
+        <tr><th scope="row"><code>sound.ck</code></th><td>Mixer (busses, reverb, wind, grains, limiter, recorder) and FlowerVoice</td></tr>
+        <tr><th scope="row"><code>flower.ck</code></th><td>Flower (the picture of a tone) and Sky (shared state)</td></tr>
+        <tr><th scope="row"><code>garden.ck</code></th><td>Paper, Particles, Fireflies, Meadow, Vase (where the flowers listen)</td></tr>
+        <tr><th scope="row"><code>levels.ck</code></th><td>the day, the words, the five hidden things, keepsakes</td></tr>
+        <tr><th scope="row"><code>util.ck</code></th><td>colors, height ↔ pitch, hue, springs</td></tr>
+        <tr><th scope="row"><code>tools/film.swift</code></th><td>turns <code>main.ck:film</code>’s frames + wav into the mp4</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="ideas" class="sec">
+  <h2><span class="n">07</span> ideas + inspirations</h2>
+  <div class="body">
+    <p><strong>consonance you can see.</strong> the oldest explanation of why some intervals are smooth is helmholtz’s: tones are bundles of partials, and two tones sound rough when their partials land close together without coinciding — they beat. a fifth (3:2) lines up a partial every third harmonic; a tritone lines up almost nothing. i wanted to make that literal enough that you could tune by eye: a thread where partials coincide, a flicker at the real beat rate where they almost do. when the threads are there and the flickering stops, you’re hearing a just chord.</p>
+    <p><strong>harmony as stillness.</strong> in an equal-tempered piano, almost every interval beats a little. in 花音 the newest flower in the vase listens and slides into a pure ratio, and the moment nothing beats, nothing moves either: no wind, no grass, no tremble. i wanted the climax to be the absence of motion.</p>
+    <p><strong>ikebana and <em>ma</em>.</strong> the vase lives in a <em>tokonoma</em>, the alcove of a japanese room where one arrangement and one scroll are shown. ikebana thinks in heights (heaven, human, earth: <em>shin, soe, hikae</em>), which is why height is register here. the space between stems is <em>ma</em>, so the further a flower leans from the center, the more reverb it gets.</p>
+    <p><strong>one morning glory.</strong> okakura tells the story in <em>the book of tea</em>: rikyū’s garden of morning glories was famous, and when the regent hideyoshi came to see it, every one had been cut down except a single flower in the tea room. that’s the hidden level — less is the whole point.</p>
+    <p><strong>a garden that lives without you.</strong> teamLab’s flower rooms bloom and scatter whether or not anyone touches them. the meadow does the same: unpicked flowers bloom, thin (they lose their top partials as they age), scatter and come back as a different note, so it’s never the same twice.</p>
+    <dl class="refs">
+      <dt>hermann von helmholtz, <em>on the sensations of tone</em> <span>(1863; trans. a. j. ellis, 1885)</span></dt>
+      <dd>beats and roughness as the physical basis of dissonance.</dd>
+      <dt>r. plomp &amp; w. j. m. levelt, “tonal consonance and critical bandwidth” <span>— journal of the acoustical society of america 38(4), 1965</span></dt>
+      <dd>roughness peaks at about a quarter of a critical band. the curve behind the wind.</dd>
+      <dt>william a. sethares, <em>tuning, timbre, spectrum, scale</em> <span>(springer, 2nd ed. 2005)</span></dt>
+      <dd>the two-exponential fit of plomp &amp; levelt that <code>Acoustics.rough()</code> computes, and the idea that a timbre implies its own consonant scale.</dd>
+      <dt>kakuzō okakura, <em>the book of tea</em> <span>(1906), ch. vi “flowers”</span></dt>
+      <dd>rikyū and the morning glory.</dd>
+      <dt>teamLab, <em>flowers and people, cannot be controlled but live together</em> <span>(2015–)</span></dt>
+      <dd>flowers that are born and scatter on their own, and react when you stand near.</dd>
+      <dt>ge wang, perry r. cook, spencer salazar, “chuck: a strongly timed computer music language” <span>— computer music journal 39(4), 2015</span></dt>
+      <dd>audio in audio time, pictures in frame time; they share state and never schedule each other.</dd>
+    </dl>
+  </div>
+</section>
+
+<section id="milestones" class="sec">
+  <h2><span class="n">08</span> milestones</h2>
+  <div class="body">
+    <h3>milestone 0 · three ideas, sketched</h3>
+    <div class="sketches">
+      <figure class="sketch">
+        <img src="assets/sketches/a.jpg" alt="sketch a: meadow to bouquet" loading="lazy" onerror="this.hidden=true">
+        <figcaption><h3>a · meadow → bouquet <span class="chosen">← the one i built</span></h3>
+        <p>a meadow of single-tone flowers; petals are partials. you gather, arrange in a vase, and the flowers audibly negotiate — threads where partials coincide, flicker where they beat — until you find stillness and let them go down a river.</p></figcaption>
+      </figure>
+      <figure class="sketch">
+        <img src="assets/sketches/b.jpg" alt="sketch b: the single vase" loading="lazy" onerror="this.hidden=true">
+        <figcaption><h3>b · the single vase</h3>
+        <p>no meadow. one alcove, three stems only — heaven, human, earth. you tune by bending stems, very slowly. almost a meditation timer: the piece ends when it’s been still for a minute.</p></figcaption>
+      </figure>
+      <figure class="sketch">
+        <img src="assets/sketches/c.jpg" alt="sketch c: the pressed-flower journal" loading="lazy" onerror="this.hidden=true">
+        <figcaption><h3>c · pressed-flower journal</h3>
+        <p>a hobonichi-like page. pressing a bouquet between pages fixes its chord as a memory; flipping pages replays a diary of chords. (danger: that’s a sequencer. it survived as the keepsake file.)</p></figcaption>
+      </figure>
+    </div>
+    <p>why a: it’s the only one with a beginning, a middle and an end you can walk through. b survived as the alcove; c as the keepsakes.</p>
+    <h3>milestone 1 · core mechanics</h3>
+    <p>one flower whose petals are its partials, and a second flower beside it. the whole point had to work here or nowhere: can you <em>see</em> two tones beat? the answer was to make each petal flicker at its own partner’s |f₁ − f₂|, not at some average for the bouquet — the light lives on the exact petal that’s doing it. (the toy at the top of this page is roughly that milestone.)</p>
+    <h3>milestone 2 · minimal essential system</h3>
+    <p>meadow, carrying, the vase with every pair of partials compared each frame, negotiation into just ratios, stillness, the river. unpolished: no seasons, no night, flat paper.</p>
+  </div>
+</section>
+
+<section id="system-design" class="sec">
+  <h2><span class="n">09</span> system design</h2>
+  <div class="body">
+    <p>two engines that never call each other. the audio side is sines, envelopes and busses in chuck time; the picture side runs once per frame. once a frame, the <code>Vase</code> compares every partial of every flower in it with every other (up to 7 flowers × 8 partials, about 1,300 pairs) and writes the result into the flowers — which petal is beating, at how many hertz, which petals coincide. the flower turns that into light and motion and tells its <code>FlowerVoice</code> only three things: level, pan and space. all the rest of the sound — the beating, the roughness — is just physics happening in the sum.</p>
+    <figure class="diagram">
+      <svg viewBox="0 0 960 640" role="img" aria-labelledby="dg-t dg-d">
+        <title id="dg-t">class diagram of 花音 kanon</title>
+        <desc id="dg-d">Commands come from Input and the Autopilot into Meadow, Vase and Levels. Meadow and Vase own Flowers from a pool of 24. Each Flower is a GGen with a FlowerVoice and a Species. FlowerVoice connects into the Mixer, which also owns wind, reverb, grains, a limiter and the recorder. Acoustics provides roughness and just ratios to the Vase. Paper, Particles and Fireflies draw the world and read Sky, the shared state. Levels runs the day cycle, the five hidden levels and keepsakes.</desc>
+        <defs>
+          <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="dg-head"/></marker>
+          <marker id="dia" viewBox="0 0 14 10" refX="1" refY="5" markerWidth="12" markerHeight="9" orient="auto"><path d="M1 5 L7 1 L13 5 L7 9 z" class="dg-head"/></marker>
+        </defs>
+        <text x="24" y="28" class="dg-lane">frame time · GG.nextFrame()</text>
+        <text x="936" y="28" class="dg-lane" text-anchor="end">audio time · chuck shreds + ugens</text>
+        <line x1="640" y1="14" x2="640" y2="626" class="dg-divider"/>
+
+        <g class="dg-box" transform="translate(24 46)"><rect width="180" height="78"/><text x="12" y="22" class="dg-name">Input</text><line x1="0" y1="32" x2="180" y2="32"/><text x="12" y="52">pick · drop · tune</text><text x="12" y="68">hold vase · keys</text></g>
+        <g class="dg-box" transform="translate(24 140)"><rect width="180" height="62"/><text x="12" y="22" class="dg-name">Autopilot</text><line x1="0" y1="32" x2="180" y2="32"/><text x="12" y="52">drives a virtual hand</text></g>
+
+        <g class="dg-box" transform="translate(250 46)"><rect width="180" height="96"/><text x="12" y="22" class="dg-name">Meadow</text><line x1="0" y1="32" x2="180" y2="32"/><text x="12" y="52">11 plots · season scales</text><text x="12" y="70">sow · scatter · regrow</text><text x="12" y="86">hover = proximity gain</text></g>
+        <g class="dg-box" transform="translate(250 166)"><rect width="180" height="114"/><text x="12" y="22" class="dg-name">Vase</text><line x1="0" y1="32" x2="180" y2="32"/><text x="12" y="52">≤ 7 flowers, arrival order</text><text x="12" y="70">pairs → beat, link, rough</text><text x="12" y="88">negotiate(): least beating</text><text x="12" y="104">threads · stillFor</text></g>
+        <g class="dg-box" transform="translate(250 306)"><rect width="180" height="114"/><text x="12" y="22" class="dg-name">Levels</text><line x1="0" y1="32" x2="180" y2="32"/><text x="12" y="52">dawn · day · dusk · night</text><text x="12" y="70">release() · cloud()</text><text x="12" y="88">5 hidden things · words</text><text x="12" y="104">keepsakes (txt + png)</text></g>
+
+        <g class="dg-box" transform="translate(456 166)"><rect width="164" height="150"/><text x="12" y="22" class="dg-name">Flower : GGen</text><line x1="0" y1="32" x2="164" y2="32"/><text x="12" y="52">midi (continuous)</text><text x="12" y="70">petal k = partial k</text><text x="12" y="88">beatHz[k] · link[k]</text><text x="12" y="106">state: bud…vase…gone</text><text x="12" y="124">draw(dt)</text><text x="12" y="140">pool of 24</text></g>
+        <g class="dg-box" transform="translate(456 46)"><rect width="164" height="96"/><text x="12" y="22" class="dg-name">Acoustics</text><line x1="0" y1="32" x2="164" y2="32"/><text x="12" y="52">Species ×5</text><text x="12" y="70">rough() — sethares</text><text x="12" y="86">nearestJust()</text></g>
+
+        <g class="dg-box" transform="translate(24 456)"><rect width="180" height="78"/><text x="12" y="22" class="dg-name">Sky</text><line x1="0" y1="32" x2="180" y2="32"/><text x="12" y="52">t · night · wind · still</text><text x="12" y="68">empty · season · pointer</text></g>
+        <g class="dg-box" transform="translate(250 456)"><rect width="370" height="78"/><text x="12" y="22" class="dg-name">Paper · Particles · Fireflies</text><line x1="0" y1="32" x2="370" y2="32"/><text x="12" y="52">washi, alcove, vase, river, grass · 160 loose petals</text><text x="12" y="68">fireflies = released partials (they blink a grain)</text></g>
+
+        <g class="dg-box dg-audio" transform="translate(664 166)"><rect width="272" height="114"/><text x="12" y="22" class="dg-name">FlowerVoice</text><line x1="0" y1="32" x2="272" y2="32"/><text x="12" y="52">SinOsc ×n → Envelope → Pan2</text><text x="12" y="70">+ reverb send (lean = ma)</text><text x="12" y="88">StifKarp pluck on pick</text><text x="12" y="104">thin(): wilting drops partials</text></g>
+        <g class="dg-box dg-audio" transform="translate(664 330)"><rect width="272" height="132"/><text x="12" y="22" class="dg-name">Mixer</text><line x1="0" y1="32" x2="272" y2="32"/><text x="12" y="52">dry L/R · NRev L/R</text><text x="12" y="70">wind: Noise → BPF (= roughness)</text><text x="12" y="88">grain(): one short sine</text><text x="12" y="106">Dyno limiter → dac</text><text x="12" y="122">WvOut2 recorder</text></g>
+
+        <path d="M204 85 H250" class="dg-arrow" marker-end="url(#arr)"/>
+        <path d="M204 100 C228 100 228 200 250 200" class="dg-arrow" marker-end="url(#arr)"/>
+        <path d="M204 112 C232 112 232 350 250 350" class="dg-arrow" marker-end="url(#arr)"/>
+        <path d="M204 171 H220" class="dg-arrow"/>
+        <text x="208" y="162" class="dg-label">same commands</text>
+        <path d="M430 110 C446 110 446 200 456 200" class="dg-arrow" marker-start="url(#dia)"/>
+        <path d="M430 230 H456" class="dg-arrow" marker-start="url(#dia)"/>
+        <text x="434" y="246" class="dg-label">owns</text>
+        <path d="M430 200 C442 170 446 150 470 142" class="dg-arrow" marker-end="url(#arr)"/>
+        <text x="440" y="160" class="dg-label">asks</text>
+        <path d="M620 223 H664" class="dg-arrow" marker-end="url(#arr)"/>
+        <text x="624" y="214" class="dg-label">level·pan·wet</text>
+        <path d="M800 280 V330" class="dg-arrow" marker-end="url(#arr)"/>
+        <path d="M430 400 C560 400 560 400 664 400" class="dg-arrow" marker-end="url(#arr)"/>
+        <text x="450" y="392" class="dg-label">wind(tension) · grain clouds</text>
+        <path d="M250 495 H204" class="dg-arrow" marker-end="url(#arr)"/>
+        <path d="M538 316 C538 380 120 380 114 456" class="dg-arrow" marker-end="url(#arr)"/>
+        <text x="300" y="440" class="dg-label">everything visual reads Sky; only Levels + Input write it</text>
+      </svg>
+      <figcaption>left of the dotted line runs once per frame; right of it is sound. a flower is a picture that owns a voice — it tells the voice three numbers, and the beating you hear comes for free from adding sines.</figcaption>
+    </figure>
+    <h3>three decisions</h3>
+    <ul>
+      <li><strong>beating isn’t drawn from a formula; it’s drawn from the same frequencies the oscillators are playing.</strong> petal k flickers at |f₁ − f₂| of its strongest near-partner, computed from <code>FlowerVoice.partialHz()</code>, so what you see can’t drift from what you hear.</li>
+      <li><strong>the newest flower listens; the older ones don’t move.</strong> if everyone negotiated with everyone, two flowers could chase each other forever. arrival order makes it settle, and dragging a flower makes it the newest again.</li>
+      <li><strong>negotiation minimizes beating, not cents.</strong> the nearest just ratio in cents is often not the one the ear wants (see the 12/1 entry in the log).</li>
+    </ul>
+  </div>
+</section>
+
+<section id="process" class="sec">
+  <h2><span class="n">10</span> process log</h2>
+  <div class="body">
+    <ol class="log">
+      <li><time>12/01</time><span>first render: the screenshot pass crashed (“bytes per row does not respect COPY_BYTES_PER_ROW_ALIGNMENT”). i was reading the framebuffer size before the first frame. after one frame it’s 2560 wide, which is a multiple of 64, and the crash went away.</span></li>
+      <li><time>12/01</time><span>the washi came out grey: chugl tone-maps by default, so a paper color goes through a filmic curve. switched the output pass to linear tonemapping and wrote every color as srgb hex, converted to linear.</span></li>
+      <li><time>12/01</time><span>the first meadow was a crowd: 13 flowers, every petal full size, the title on top of them. down to 11 plots, smaller meadow heads, and the title moved into the empty alcove, where it hangs like a scroll until the first flower arrives. the meadow now grows in one flower at a time at dawn.</span></li>
+      <li><time>12/01</time><span>the scripted day kept “picking” the thistle and nothing happened. it was still a bud, and picking only worked on open flowers. now you can pick anything that’s at least half open.</span></li>
+      <li><time>12/01</time><span>a five-flower bouquet never went still. the E had settled at 9:8 above the D, the nearest ratio in cents. but that put it at 27:16 above the G (a pythagorean sixth, not 5:3), and its 3rd partial beat against the G’s 5th at about 12 Hz. negotiation now tries every just ratio to every earlier flower and keeps the one that beats least with <em>everyone</em>. that’s closer to how a choir actually tunes.</span></li>
+      <li><time>12/01</time><span>filming. writing a 1920×1200 png every frame dragged chuck’s clock down with the renderer. running <code>--silent</code> to render offline never opened a window. what worked: time everything in chuck time, so the frames and the wav share one clock however slowly they’re written, then build the mp4 with a small avfoundation tool (<code>tools/film.swift</code>).</span></li>
+    </ol>
+  </div>
+</section>
+
+<section id="reflection" class="sec">
+  <h2><span class="n">11</span> reflection</h2>
+  <div class="body">
+    <p><strong>what was hard.</strong> making beating <em>legible</em>. the physics is easy to compute; the hard part is that a 0.7 Hz flicker and a 14 Hz shimmer both read as “something is wrong” unless the flicker lives on the exact petal that’s doing it. and stillness had to be visibly still — every motion in the scene, down to the grass, had to come from the bouquet so it could all stop at once.</p>
+    <p><strong>what i enjoyed.</strong> the first time two flowers slid into 3:2 and the flickering slowed down and stopped, with the sound doing the same thing at the same moment. and the thistle: a flower that can’t agree with anyone, kept in because the meadow is better with it.</p>
+    <p><strong>how i felt as a designer.</strong> quieter than in nine lives. that one was a party; this one asks you to stop moving. i kept cutting things until it felt like a room you could sit in.</p>
+    <div id="gift-still" class="gift" hidden>
+      <p><em>you found stillness on this page, too.</em> the trick is the same as in the program: the newest flower slides to the ratio that beats least, and when nothing beats, nothing on the page moves either.</p>
+    </div>
+    <div id="gift-glory" class="gift" hidden>
+      <p><em>one morning glory.</em> rikyū’s point, as okakura tells it, was that one flower in a quiet room is seen more completely than a whole garden. the program empties the meadow when you do this.</p>
+    </div>
+  </div>
+</section>
+
+<section id="acknowledgements" class="sec">
+  <h2><span class="n">12</span> acknowledgements</h2>
+  <div class="body">
+    <ul>
+      <li><a href="https://chuck.stanford.edu/">chuck</a> (ge wang, perry cook and contributors) and <a href="https://chuck.stanford.edu/chugl/">chugl</a> (andrew zhu aday, ge wang and contributors). chuck is gpl; the macOS app bundles chuck 1.5.5.6 and chugl unmodified (<a href="https://github.com/ccrma/chuck">source</a>).</li>
+      <li>stk unit generators used: SinOsc, Envelope, Pan2, StifKarp, NRev, Noise, BPF, Dyno, WvOut2.</li>
+      <li>fonts: <a href="https://fonts.google.com/specimen/Shippori+Mincho">shippori mincho</a> by FONTDASU, bundled with the program under the sil open font license (<code>fonts/OFL.txt</code>); <a href="https://fonts.google.com/specimen/Newsreader">newsreader</a> by production type, via google fonts.</li>
+      <li>the roughness formula is sethares’ parameterization of plomp &amp; levelt (see 07).</li>
+      <li>no samples, no images: every sound is synthesized, and every shape is drawn in code.</li>
+    </ul>
+  </div>
+</section>
+
+</main>
+
+<footer class="night" aria-label="colophon">
+  <svg id="flies" aria-hidden="true"></svg>
+  <div class="inner">
+    <div class="moon" aria-hidden="true"></div>
+    <p>花音 kanon · music 256a, fall 2026 · ccrma, stanford · evelyn song</p>
+    <p>made in chuck + chugl. set in shippori mincho and newsreader. the fireflies down here are the partials of the flowers you put in the vase at the top of the page. touch one.</p>
+    <p><a href="https://evelynbunnydev.github.io/256a-hw3-nine-lives/">nine lives</a>, the other one, is a party on a windowsill.</p>
+  </div>
+</footer>
+
+<script src="site.js"></script>
+</body>
+</html>
