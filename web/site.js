@@ -1,4 +1,4 @@
-/* 花音 kanon — the page toy.
+/* 花音 kanon: the page toy.
    the same acoustics as the chuck program, in ~400 lines of webaudio:
    - one big flower: each petal is a partial of G3. touch a petal, hear it.
    - a small meadow; click a flower to put it in the vase. flowers in the vase

@@ -1,6 +1,6 @@
-/* 花音 kanon — final project page styles
+/* 花音 kanon: final project page styles
    same skeleton as the nine lives page (numbered sections, one reading column,
-   a toy on top and a plain document under it) — different world: washi and ink.
+   a toy on top and a plain document under it). different world: washi and ink.
    type: shippori mincho for display + japanese, newsreader for reading, mono for keys.
    color: paper, sumi ink, and one vermilion (the seal). petals carry the only other
    color, and their hue is a pitch class (circle of fifths), same as in the program. */
@@ -30,7 +30,7 @@ body {
   background: var(--paper);
   color: var(--ink);
   font: 400 18px/1.62 var(--serif);
-  /* the faintest fibre in the paper — two offset dot fields, no images */
+  /* the faintest fibre in the paper: two offset dot fields, no images */
   background-image:
     radial-gradient(rgba(120, 100, 70, .045) 1px, transparent 1.4px),
     radial-gradient(rgba(120, 100, 70, .035) 1px, transparent 1.4px);
