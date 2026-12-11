@@ -5,6 +5,10 @@
    color: paper, sumi ink, and one vermilion (the seal). petals carry the only other
    color, and their hue is a pitch class (circle of fifths), same as in the program. */
 
+/* ---------------- tokens ----------------
+   every color and face lives here so the page stays to paper, ink and one seal.
+   --night and --night-ink are only for the colophon. color-scheme is pinned to
+   light: the page is paper on purpose, there is no dark theme. */
 :root {
   --paper: #f2ebe3;
   --paper-2: #e9e0d3;
@@ -21,6 +25,8 @@
   color-scheme: light;
 }
 
+/* ---------------- base ----------------
+   smooth scrolling for the in-page links, turned off for reduced motion. */
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
@@ -38,13 +44,16 @@ body {
   background-position: 0 0, 11px 7px;
 }
 
+/* links and focus both use the seal, so a keyboard user sees the same red. */
 a { color: var(--seal); text-decoration-thickness: 1px; text-underline-offset: 3px; }
 a:hover { text-decoration-thickness: 2px; }
 :focus-visible { outline: 2px solid var(--seal); outline-offset: 3px; }
 
+/* skip link: parked off screen until it gets focus. */
 .skip { position: absolute; left: -999px; top: 8px; font-family: var(--mono); font-size: 13px; }
 .skip:focus { left: 12px; z-index: 10; background: var(--paper); padding: 4px 8px; }
 
+/* keys are underlined, not boxed, to stay quiet on the paper. */
 kbd { font: 13px/1 var(--mono); color: var(--ink); white-space: nowrap; border-bottom: 1px solid var(--line); padding: 0 2px 1px; }
 kbd + kbd { margin-left: .3em; }
 code, pre { font-family: var(--mono); font-size: 14px; }
@@ -52,6 +61,10 @@ code { color: #4a3f36; }
 pre { margin: 1.1em 0; padding: .3em 0 .3em 18px; overflow-x: auto; line-height: 1.55; border-left: 1px solid var(--line); }
 
 /* ---------------- the play layer: one flower ---------------- */
+/* 100vh first, then 100svh for browsers that know it (mobile toolbars don't
+   make it jump). capped at 1100px so a tall screen doesn't stretch the toy.
+   no text selection and manipulation touch action, so fast taps on petals
+   don't select text or zoom. */
 #play {
   position: relative;
   min-height: 100vh;
@@ -62,6 +75,7 @@ pre { margin: 1.1em 0; padding: .3em 0 .3em 18px; overflow-x: auto; line-height:
   -webkit-user-select: none;
   touch-action: manipulation;
 }
+/* the small link row in the top left corner of the toy. */
 .quick {
   position: absolute; top: 18px; left: 22px; z-index: 3;
   display: flex; gap: 18px; flex-wrap: wrap;
@@ -81,11 +95,14 @@ pre { margin: 1.1em 0; padding: .3em 0 .3em 18px; overflow-x: auto; line-height:
   writing-mode: vertical-rl; font: 15px/1.5 var(--serif); color: var(--ink-2); letter-spacing: .04em;
   max-height: 60vh;
 }
+/* the sun is the vermilion seal: a plain circle, kept square with aspect-ratio. */
 .sun {
   position: absolute; top: 12vh; left: 9vw; width: clamp(38px, 5vw, 60px); aspect-ratio: 1;
   border-radius: 50%; background: var(--seal);
 }
 
+/* the svg fills #play. its viewBox and xMidYMax meet keep the ground on the
+   bottom edge at any aspect. the classes below style what site.js draws in it. */
 #stage { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .petal { cursor: pointer; transition: opacity .15s; }
 .petal-k { font: 11px var(--mono); fill: var(--dim); pointer-events: none; }
@@ -100,15 +117,19 @@ pre { margin: 1.1em 0; padding: .3em 0 .3em 18px; overflow-x: auto; line-height:
 .plank { fill: #4a3c2f; }
 .meadow-flower { cursor: grab; }
 .meadow-flower:hover .m-head { transform: scale(1.12); }
+/* fill-box with a center origin makes the head scale around itself, not the svg
+   origin. the overshooting bezier gives a small bounce on hover. */
 .m-head { transition: transform .2s cubic-bezier(.3, 1.6, .5, 1); transform-box: fill-box; transform-origin: center; }
 .m-label { font: 11px var(--mono); fill: var(--ink-2); text-anchor: middle; pointer-events: none; }
 .vase-flower { cursor: pointer; }
 
+/* the words and the sound button sit bottom left, over the svg. */
 .toy-ui {
   position: absolute; left: 22px; bottom: 22px; z-index: 3; max-width: min(560px, calc(100% - 44px));
   font: 15px/1.5 var(--serif); color: var(--ink-2);
 }
 .toy-ui p { margin: .2em 0; }
+/* the .6 s fade matches site.js, which swaps the text halfway through it. */
 #whisper { min-height: 1.5em; transition: opacity .6s; }
 #poem { font: 20px/1.4 var(--mincho); color: var(--ink); min-height: 1.4em; transition: opacity 1.2s; }
 .sound {
@@ -117,10 +138,12 @@ pre { margin: 1.1em 0; padding: .3em 0 .3em 18px; overflow-x: auto; line-height:
 }
 .sound[aria-pressed="true"] { color: var(--seal); border-color: var(--seal); }
 .down { font: 13px/1 var(--mono); color: var(--ink-2); }
+/* the hidden counter, bottom right. */
 .found { position: absolute; right: 22px; bottom: 22px; z-index: 3; font: 13px/1 var(--mono); color: var(--dim); margin: 0; }
 .found b { color: var(--seal); font-weight: 400; }
 
 /* ---------------- the document layer ---------------- */
+/* one reading column, 760px wide. */
 main { max-width: 760px; margin: 0 auto; padding: 0 22px 40px; }
 .doc-head { padding: 72px 0 24px; border-top: 1px solid var(--line); }
 .eyebrow { font: 13px/1.4 var(--mono); color: var(--dim); margin: 0 0 14px; letter-spacing: .02em; }
@@ -129,17 +152,21 @@ h1 .romaji { font: italic 400 .45em var(--serif); color: var(--ink-2); margin-le
 .lede { font-size: 22px; line-height: 1.45; color: var(--ink-2); margin: 14px 0 0; max-width: 34em; }
 
 .sec { padding: 40px 0 8px; border-top: 1px solid var(--line); margin-top: 28px; }
+/* section numbers sit on the heading's baseline in the seal color. */
 .sec h2 { font: 400 26px/1.2 var(--mincho); margin: 0 0 18px; display: flex; gap: 14px; align-items: baseline; }
 .sec h2 .n { font: 13px var(--mono); color: var(--seal); }
 .sec h3 { font: 600 18px/1.3 var(--serif); margin: 1.8em 0 .5em; }
+/* 65ch keeps lines readable even inside the wider column. */
 .body p, .body li { max-width: 65ch; }
 .cap { font-size: 15px; color: var(--ink-2); margin-top: 8px; }
 .note { font-size: 15px; color: var(--ink-2); }
-.todo-inline { font: 13px var(--mono); color: var(--seal); }
 
+/* the dark box holds the 16:10 space before the video loads. */
 .video { position: relative; background: #1b1a18; aspect-ratio: 16 / 10; }
 .video video, .video iframe { display: block; width: 100%; height: 100%; border: 0; }
 
+/* two columns of screenshots, one under 620px. aspect-ratio and a paper
+   background hold the space while images load. */
 .shots { display: grid; grid-template-columns: repeat(2, 1fr); gap: 22px 18px; }
 .shots figure { margin: 0; }
 .shots img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; background: var(--paper-2); }
@@ -152,6 +179,7 @@ h1 .romaji { font: italic 400 .45em var(--serif); color: var(--ink-2); margin-le
 .download-row a { font-size: 19px; }
 .download-row span { font-size: 15px; color: var(--ink-2); }
 
+/* ---------------- tables, details, references ---------------- */
 table { border-collapse: collapse; width: 100%; margin: 1em 0 1.6em; font-size: 16px; }
 caption { text-align: left; font: 600 16px var(--serif); padding-bottom: 6px; }
 th, td { text-align: left; vertical-align: top; padding: 8px 12px 8px 0; border-bottom: 1px solid var(--line); }
@@ -167,63 +195,85 @@ summary { cursor: pointer; font-style: italic; color: var(--ink-2); }
 .refs dt span { color: var(--ink-2); font-size: 15px; }
 .refs dd { margin: .2em 0 0 0; color: var(--ink-2); font-size: 16px; max-width: 62ch; }
 
+/* design sketches. the dashed border shows where an image is still missing. */
 .sketches { display: grid; gap: 34px; }
 .sketch { margin: 0; }
 .sketch img { display: block; width: 100%; height: auto; background: var(--paper-2); min-height: 120px; border: 1px dashed var(--line); }
 .sketch h3 { margin-top: .8em; }
 .chosen { font: 13px var(--mono); color: var(--seal); margin-left: 8px; }
 
+/* the dev log: a fixed date column and the note beside it. */
 .log { list-style: none; padding: 0; margin: 0; }
 .log li { display: grid; grid-template-columns: 82px 1fr; gap: 14px; padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 16px; }
 .log time { font: 13px/1.9 var(--mono); color: var(--dim); }
 
 /* system design: pick an event, its path through the code lights up */
+/* the buttons use the mono face so the map reads like code names. */
 .sys { margin: 1.4em 0 2em; }
 .sys button { font: 14px/1.2 var(--mono); color: var(--ink-2); background: none; border: 1px solid var(--line); border-radius: 2px; padding: 7px 10px; cursor: pointer; transition: color .25s, border-color .25s, background-color .25s; }
 .sys button:hover { color: var(--ink); border-color: var(--ink-2); }
 .sys-events { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 22px; }
+/* the selected event is inverted ink on paper. */
 .sys-events [aria-selected="true"] { color: var(--paper); background: var(--ink); border-color: var(--ink); }
 .sys-map { display: grid; gap: 10px; }
+/* each lane wraps its parts; the lane name takes a whole row (flex-basis 100%). */
 .sys-lane { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 12px 0; border-top: 1px dashed var(--line); }
 .sys-lane-name { flex: 0 0 100%; font: 12px var(--mono); color: var(--dim); margin-bottom: 2px; }
 .sys-map button { font-size: 13px; padding: 5px 9px; }
+/* the sound lane gets a pink border, and the seal when lit, to match the red
+   sound hops in the path. */
 .sys-sound button { border-color: #e2b8ad; }
+/* on: part of the path so far. now: the current hop. aria-pressed: its card is open. */
 .sys-map button.on { color: var(--ink); border-color: var(--ink); }
 .sys-sound button.on { border-color: var(--seal); color: var(--seal); }
 .sys-map button.now { background: var(--paper-2); }
 .sys-map button[aria-pressed="true"] { outline: 1px solid var(--ink-2); outline-offset: 2px; }
+/* the path is an ordered list with a css counter for the hop numbers, in a
+   three column grid: number, part name, what happens. each hop fades in. */
 .sys-path { list-style: none; counter-reset: hop; padding: 0; margin: 20px 0 0; border-top: 1px dashed var(--line); }
 .sys-path li { counter-increment: hop; display: grid; grid-template-columns: 30px 128px 1fr; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 16px; animation: arrive .5s ease both; }
 .sys-path li::before { content: counter(hop); font: 12px/1.9 var(--mono); color: var(--dim); }
 .sys-path b { font: 600 13px/1.9 var(--mono); color: var(--ink); font-weight: 600; }
 .sys-path li.snd b { color: var(--seal); }
 .sys-path code { font-size: 13px; }
+/* the detail card for one part. */
 .sys-card { margin-top: 18px; padding: 14px 18px; background: var(--paper-2); font-size: 16px; }
 .sys-card h4 { margin: 0 0 .3em; font: 600 15px var(--mono); }
 .sys-card h4 a { font-weight: 400; font-size: 13px; margin-left: .6em; }
 .sys-card p { margin: .2em 0; }
 .sys-card .k { font: 12px var(--mono); color: var(--dim); display: inline-block; width: 54px; }
+/* narrow: the name and its text stack in the second column. */
 @media (max-width: 620px) { .sys-path li { grid-template-columns: 24px 1fr; } .sys-path li span { grid-column: 2; } }
+/* reduced motion: hops just appear. */
 @media (prefers-reduced-motion: reduce) { .sys-path li { animation: none; } }
 
 /* hidden things the toy reveals (always in the dom; shown with a fade) */
+/* the arrive keyframes are shared with the system design hops. */
 .revealed { animation: arrive 1.6s ease both; }
 @keyframes arrive { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .revealed { animation: none; } }
 .gift { border-left: 2px solid var(--seal); padding-left: 16px; }
 
 /* ---------------- night: the colophon ---------------- */
+/* dark footer. overflow hidden keeps the fireflies inside. min-height gives
+   them room even when the text is short. */
 .night {
   position: relative; background: var(--night); color: var(--night-ink); margin-top: 60px;
   padding: 80px 22px 70px; overflow: hidden; min-height: 340px;
 }
+/* the text sits above the fireflies' svg (z-index 1). */
 .night .inner { position: relative; z-index: 1; max-width: 760px; margin: 0 auto; font-size: 15px; }
+/* a lighter vermilion, since the seal is too dark on night. */
 .night a { color: #ffb29a; }
 .night p { max-width: 60ch; }
 .night .moon { width: 46px; height: 46px; border-radius: 50%; background: #efeadc; box-shadow: 0 0 40px rgba(239, 234, 220, .25); margin-bottom: 28px; }
+/* the firefly svg covers the footer. site.js places dots in its px size. */
 #flies { position: absolute; inset: 0; width: 100%; height: 100%; }
 .fly { cursor: pointer; }
 
+/* ---------------- small screens ----------------
+   the scroll title shrinks and moves under the link row, the vertical subtitle
+   goes (no room beside the title), and grids that need width fall to one column. */
 @media (max-width: 720px) {
   body { font-size: 17px; }
   .scroll-title { top: 64px; right: 18px; font-size: 54px; }

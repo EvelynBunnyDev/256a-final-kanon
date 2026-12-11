@@ -6,29 +6,38 @@
 //         b  the single vase     (three stems, tune by bending)
 //         c  pressed-flower journal
 //       each run draws one sketch, saves sketches/<x>.png and quits.
+//       the file runs on its own (no util.ck), so the few helpers it
+//       needs are repeated here.
 //
 // author: Evelyn Song
 // date: fall 2026, Music 256A, Stanford CCRMA
 // usage: (from code/)  chuck sketches/sketches.ck:a   (or :b, :c)
 //-----------------------------------------------------------------------------
 
+// which sketch to draw: the first chuck argument (a, b or c), default a
 "a" => string which;
 if( me.args() > 0 ) me.arg( 0 ) => which;
 
 GWindow.title( "花音 sketch " + which );
 GWindow.windowed( 1280, 800 );
 GG.camera().orthographic();
+// orthographic: a flat page, no perspective. viewSize is the visible height
+// in world units, so x follows from the 16:10 window.
 GG.camera().viewSize( 10 );                 // y in [-5, 5], x in [-8, 8]
 GG.bloom( true ); GG.bloomPass().threshold( 10.0 );   // on so the capture pass has an input; nothing is bright enough to glow
+// linear tonemap: no filmic curve, so the paper and ink colors come out as picked
 GG.outputPass().tonemap( OutputPass.TONEMAP_LINEAR );
 
 // sRGB hex -> linear (same as util.ck, repeated so this file runs alone)
+// each byte is scaled to 0..1 and raised to 2.2 to undo the display gamma;
+// the output pass encodes back to sRGB, so the page shows the hex as written.
 fun vec3 hex( int h )
 {
     return @( Math.pow( ((h >> 16) & 255) / 255.0, 2.2 ),
               Math.pow( ((h >> 8) & 255) / 255.0, 2.2 ),
               Math.pow( (h & 255) / 255.0, 2.2 ) );
 }
+// the palette: warm washi paper, ink, a lighter pencil gray, and one seal red
 hex( 0xf2ebe3 ) => vec3 PAPER;
 hex( 0x3a352f ) => vec3 INK;
 hex( 0x8b8379 ) => vec3 PENCIL;
@@ -36,11 +45,16 @@ hex( 0xc8442f ) => vec3 SEAL;
 GG.scene().backgroundColor( PAPER );
 
 me.dir() + "../fonts/ShipporiMincho-Regular.ttf" => string FONT;
+// seedN changes after every line, so no two lines wobble the same way
 1 => int seedN;
-0.012 => float J;                            // how much a line wobbles
+0.012 => float J;                            // how much a line wobbles (world units)
 
 // --- a few drawing tools ------------------------------------------------------------
 // a sketched line: slightly wobbly, so it reads as a sketch and not a diagram
+// in:  pts = the points to join, w = line width, c = color
+// out: the GLines, already in the scene
+// the wobble is sin/cos of the point index, not random, so a sketch
+// redraws the same way every run.
 fun GLines line( vec2 pts[], float w, vec3 c )
 {
     GLines l --> GG.scene();
@@ -51,6 +65,8 @@ fun GLines line( vec2 pts[], float w, vec3 c )
     l.positions( q ); l.width( w ); l.color( c );
     return l;
 }
+// a straight stroke from a to b. it is split into 8 points so the wobble
+// in line() has something to bend: a 2-point line would stay ruler-straight.
 fun GLines seg( vec2 a, vec2 b, float w, vec3 c )
 {
     vec2 p[8];
@@ -58,6 +74,8 @@ fun GLines seg( vec2 a, vec2 b, float w, vec3 c )
     return line( p, w, c );
 }
 // a curve through 3 points (quadratic bezier)
+// it starts at a, ends at b, and is pulled toward m (it does not pass
+// through m). B(t) = (1-t)^2 a + 2(1-t)t m + t^2 b, sampled at 16 points.
 fun GLines curve( vec2 a, vec2 m, vec2 b, float w, vec3 c )
 {
     vec2 p[16];
@@ -68,20 +86,27 @@ fun GLines curve( vec2 a, vec2 m, vec2 b, float w, vec3 c )
     }
     return line( p, w, c );
 }
+// an ellipse centered at c with radii rx, ry. 32 segments; the 33rd point
+// repeats the first so the outline closes.
 fun GLines ring( vec2 c, float rx, float ry, float w, vec3 col )
 {
     vec2 p[33];
     for( 0 => int i; i < 33; i++ ) c + @( rx * Math.cos( i * 2 * pi / 32 ), ry * Math.sin( i * 2 * pi / 32 ) ) => p[i];
     return line( p, w, col );
 }
+// a rectangle outline from corner lo to corner hi
 fun void box( vec2 lo, vec2 hi, float w, vec3 c )
 {
     line( [ lo, @(hi.x, lo.y), hi, @(lo.x, hi.y), lo ], w, c );
 }
+// an arrow from a to b: the shaft plus two barbs at b. drawn with almost
+// no wobble (J is lowered, then restored) so the head stays crisp.
 fun void arrow( vec2 a, vec2 b, vec3 c )
 {
     0.003 => J;
     seg( a, b, 0.025, c );
+    // d = unit direction of the arrow, nn = d turned 90 degrees.
+    // each barb goes 0.22 back along d and 0.12 out to one side.
     (b - a) => vec2 d; Math.sqrt( d.x * d.x + d.y * d.y ) => float n; d / n => d;
     @( -d.y, d.x ) => vec2 nn;
     seg( b, b - d * 0.22 + nn * 0.12, 0.025, c );
@@ -89,14 +114,23 @@ fun void arrow( vec2 a, vec2 b, vec3 c )
     0.012 => J;
 }
 // a flower head in outline: k petals, the k-th one shorter (petal k = partial k)
+// in:  c = center, r = radius (world units), k = petal count
+// each petal is 7% shorter than the one before, the way higher partials
+// are quieter in the real piece (petal length = amplitude).
 fun void flower( vec2 c, float r, int k, vec3 col )
 {
     0.004 => J;                             // petals are small: barely any wobble
     for( 0 => int i; i < k; i++ )
     {
+        // petal angle: evenly spaced, turned 0.3 rad so no petal points straight right
         i * 2 * pi / k + 0.3 => float a;
         r * (1.0 - 0.07 * i) => float len;
         // one closed petal: out along one edge, back along the other
+        // points 0..12 go out from the center, 12..24 come back. t runs
+        // 0 -> 1 -> 0 along the petal; sin(t pi) makes it widest in the
+        // middle and pointed at both ends; the sign picks the side.
+        // the petal starts at 0.14 r so it clears the center ring.
+        // (along, wdt) is then rotated by angle a about c.
         vec2 p[25];
         for( 0 => int j; j < 25; j++ )
         {
@@ -110,24 +144,31 @@ fun void flower( vec2 c, float r, int k, vec3 col )
     ring( c, r * 0.13, r * 0.13, 0.016, col );
     0.012 => J;
 }
+// a stem from base up to the flower head at top. bend pushes the middle
+// sideways (world units), so stems curve instead of standing like rulers.
 fun void stem( vec2 top, vec2 base, float bend, vec3 col )
 {
     curve( base, (top + base) * 0.5 + @( bend, 0 ), top, 0.02, col );
 }
+// a text note in Shippori Mincho at p, scaled to size (world units)
 fun GText note( string s, vec2 p, float size, vec3 c )
 {
     GText t --> GG.scene();
     t.font( FONT ); t.text( s ); t.sca( size ); t.color( c );
     t.controlPoints( @(0, 0.5) );           // left-aligned at p
+    // z = 0.1 lifts the text just in front of the lines
     t.pos( @(p.x, p.y, 0.1) );
     return t;
 }
+// the sketch title and its one-line idea, top left
 fun void title( string s, string sub )
 {
     note( s, @(-7.4, 4.3), 0.42, INK );
     note( sub, @(-7.4, 3.75), 0.24, PENCIL );
 }
 // the river: a few loose wavy lines
+// three lines 0.22 apart, starting at y and going down, from x0 to x1,
+// each with a gentle sine ripple shifted a little per line
 fun void river( float y, float x0, float x1 )
 {
     for( 0 => int r; r < 3; r++ )
@@ -143,6 +184,9 @@ fun void river( float y, float x0, float x1 )
 }
 
 // --- a: meadow -> bouquet ---------------------------------------------------------------
+// the idea that became kanon: a meadow where height is pitch, flowers
+// carried to an alcove vase, threads for shared partials, flicker for beats,
+// and the river at the bottom.
 fun void sketchA()
 {
     title( "a  meadow → bouquet", "every flower is one tone. every petal is one partial." );
@@ -188,6 +232,8 @@ fun void sketchA()
 }
 
 // --- b: the single vase -------------------------------------------------------------
+// the quieter idea: one vase, three stems in the ikebana triangle, tuned by
+// bending. it ends after a still minute.
 fun void sketchB()
 {
     title( "b  the single vase", "no meadow. one alcove, three stems." );
@@ -217,6 +263,9 @@ fun void sketchB()
 }
 
 // --- c: pressed-flower journal --------------------------------------------------------
+// a book of pressed bouquets, each page keeping its chord. turning pages
+// to replay chords would make it a sequencer, which kanon is not meant to be,
+// so only the pressing survived (as keepsakes in kanon).
 fun void sketchC()
 {
     title( "c  pressed-flower journal", "press a bouquet between pages. its chord is kept." );
@@ -232,6 +281,7 @@ fun void sketchC()
     stem( @(-4.3, -1.2), @(-3.0, -2.9), 0.1, PENCIL );
     note( "12/1  G  D  A", @(-5.6, 2.4), 0.22, PENCIL );
     // right page: the chord written down
+    // a five-line staff, then three note heads stacked on it
     for( 0 => int i; i < 5; i++ ) seg( @(0.8, 1.2 - i * 0.28), @(5.4, 1.2 - i * 0.28), 0.012, PENCIL );
     0.002 => J;
     ring( @(2.0, -0.08), 0.13, 0.1, 0.02, INK );
@@ -252,15 +302,23 @@ else if( which == "c" ) sketchC();
 else sketchA();
 
 // --- save one picture and quit ------------------------------------------------------------
+// to save the picture, a second output pass
+// renders the same picture (taken from the bloom pass's output, which is why
+// bloom is on above) into an offscreen texture at the framebuffer's size,
+// and that texture is written to a png.
+// first let a few frames render so the scene is fully built
 repeat( 3 ) GG.nextFrame() => now;
 OutputPass cap; GG.outputPass() --> cap;
 cap.input( GG.bloomPass().colorOutput() );
 cap.tonemap( OutputPass.TONEMAP_LINEAR );
 GWindow.framebufferSize() => vec2 fb;
+// no mipmaps: the texture is only saved, never sampled at a smaller size
 TextureDesc d; fb.x $ int => d.width; fb.y $ int => d.height; 0 => d.mips;
 Texture tex( d ); cap.colorOutput( tex );
+// a few frames for the new pass to fill the texture before it is read
 repeat( 3 ) GG.nextFrame() => now;
 me.dir() + which + ".png" => string out;
 tex.save( out );
+// and a few more so the save finishes before the program ends
 repeat( 3 ) GG.nextFrame() => now;
 <<< "[sketch] saved", out >>>;
